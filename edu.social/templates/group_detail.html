@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ group.name }} - Sala de Estudos</title>
+    <style>
+        body { background-color: #0b132b; color: white; font-family: sans-serif; margin: 0; }
+        nav { background: #1c2541; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        nav .logo { font-weight: bold; font-size: 1.2rem; }
+        nav ul { list-style: none; display: flex; gap: 15px; margin: 0; padding: 0; }
+        nav ul li a { color: #5bc0be; text-decoration: none; font-weight: bold; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 15px; }
+        .group-header { background: #1c2541; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #3a506b; }
+        .grid-layout { display: flex; gap: 25px; }
+        .main-col { width: 70%; }
+        .sidebar-col { width: 30%; }
+        .card { background: #1c2541; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #3a506b; }
+        .btn { background: #5bc0be; border: none; padding: 10px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; color: #0b132b; text-decoration: none; display: inline-block; }
+        .btn-solve { background: #ffbc42; }
+        input, textarea, select { width: 100%; padding: 10px; background: #0b132b; border: 1px solid #3a506b; color: white; border-radius: 4px; box-sizing: border-box; margin-bottom: 10px; }
+        .kanban-board { display: flex; gap: 15px; margin-top: 20px; }
+        .kanban-col { flex: 1; background: #0b132b; padding: 10px; border-radius: 6px; border: 1px solid #3a506b; }
+        .kanban-card { background: #1c2541; padding: 10px; border-radius: 4px; margin-bottom: 10px; border-left: 4px solid #5bc0be; }
+        .tag-badge { padding: 3px 8px; border-radius: 3px; font-size: 0.75rem; font-weight: bold; display: inline-block; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">edu<span style="color:#5bc0be;">.social</span></div>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}">🏠 Feed</a></li>
+        <li><a href="{{ url_for('groups') }}">📚 Grupos</a></li>
+        <li><a href="{{ url_for('quizzes') }}">🎯 Simulados</a></li>
+        <li><a href="{{ url_for('flashcards') }}">📇 Flashcards</a></li>
+        <li><a href="{{ url_for('error_bank') }}">❌ Banco de Erros</a></li>
+        <li><a href="{{ url_for('essays') }}">📝 Redações</a></li>
+        <li><a href="{{ url_for('chat') }}">💬 Chat</a></li>
+        <li><a href="{{ url_for('logout') }}" style="color: #ff4757;"> Sair</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="group-header">
+        <h1 style="margin: 0 0 5px 0;">{{ group.name }}</h1>
+        <p style="margin: 0; color: #9ca3af;">{{ group.description if group.description else 'Sem descrição definida para este grupo.' }}</p>
+        <small style="color: #5bc0be;">Modo: 🔒 {{ group.status|upper }} | Criado por: {{ group.created_by }}</small>
+    </div>
+
+    <div class="grid-layout">
+        <div class="main-col">
+            
+            <div class="card">
+                <h3>💬 Criar Nova Discussão / Dúvida</h3>
+                <form action="{{ url_for('group_detail', group_id=group.id) }}" method="POST">
+                    <textarea name="content" placeholder="Escreva sua dúvida ou compartilhe um arquivo de texto..." required style="height: 80px;"></textarea>
+                    <div style="display: flex; gap: 10px;">
+                        <select name="tag" style="width: 200px; margin: 0;">
+                            <option value="DISCUSSAO">讨论 Discussão</option>
+                            <option value="DUVIDA">❓ Dúvida Acadêmica</option>
+                            <option value="AVISO">📢 Aviso Geral</option>
+                        </select>
+                        <button type="submit" class="btn">Publicar no Grupo</button>
+                    </div>
+                </form>
+            </div>
+
+            <div style="margin-bottom: 15px;">
+                <a href="{{ url_for('group_detail', group_id=group.id) }}" class="btn" style="background: #3a506b; color: white; margin-right: 5px;">Todos</a>
+                <a href="{{ url_for('group_detail', group_id=group.id, filter_tag='DUVIDA') }}" class="btn" style="background: #ef4444; color: white; margin-right: 5px;">Apenas Dúvidas</a>
+                <a href="{{ url_for('group_detail', group_id=group.id, filter_tag='AVISO') }}" class="btn" style="background: #3b82f6; color: white;">Apenas Avisos</a>
+            </div>
+
+            <h3>Feed da Sala de Estudos</h3>
+            {% for post in posts %}
+                <div class="card" style="border-top: 4px solid {% if post.tag == 'DUVIDA' %}#ef4444{% elif post.tag == 'AVISO' %}#3b82f6{% else %}#5bc0be{% endif %};">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <strong>{{ post.user_name }}</strong> <small style="color: #9ca3af;">({{ post.user_role|upper }})</small>
+                            <p style="margin: 10px 0;">{{ post.content }}</p>
+                        </div>
+                        <div>
+                            {% if post.tag == 'DUVIDA' and not post.is_resolved %}
+                                <a href="{{ url_for('resolve_post', post_id=post.id) }}" class="btn btn-solve">Marcar como Resolvida</a>
+                            {% elif post.is_resolved %}
+                                <span style="color: #10b981; font-weight: bold;">✅ Resolvida</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div style="background: #0b132b; padding: 10px; border-radius: 6px; margin-top: 15px;">
+                        <h4 style="margin: 0 0 10px 0; font-size: 0.9rem; color: #5bc0be;">Respostas:</h4>
+                        {% for c in post.comments %}
+                            <div style="border-bottom: 1px solid #3a506b; padding: 5px 0; font-size: 0.9rem;">
+                                <strong>{{ c.user_name }}:</strong> {{ c.content }}
+                            </div>
+                        {% endfor %}
+                        <form action="{{ url_for('add_comment', post_id=post.id) }}" method="POST" style="display: flex; gap: 10px; margin-top: 10px;">
+                            <input type="text" name="content" placeholder="Responda ou ajude com essa dúvida..." required style="margin: 0;">
+                            <button type="submit" class="btn" style="padding: 5px 15px;">Enviar</button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <p style="color: #9ca3af;">Nenhuma publicação nesta sala ainda.</p>
+            {% endfor %}
+
+            <div class="card" style="margin-top: 40px;">
+                <h3>📋 Quadro Kanban de Tarefas Coletivas</h3>
+                <form action="{{ url_for('add_kanban', group_id=group.id) }}" method="POST" style="display: flex; gap: 10px;">
+                    <input type="text" name="title" placeholder="Nome da tarefa do grupo..." required style="margin: 0;">
+                    <input type="text" name="assigned_to" placeholder="Quem vai fazer? (Nome)" style="margin: 0; width: 250px;">
+                    <button type="submit" class="btn">Adicionar</button>
+                </form>
+
+                <div class="kanban-board">
+                    <div class="kanban-col">
+                        <h4 style="text-align: center; color: #ef4444; margin-top: 0;">A Fazer 📌</h4>
+                        {% for card in todo %}
+                            <div class="kanban-card">
+                                <strong>{{ card.title }}</strong><br>
+                                <small style="color:#9ca3af;">Resp: {{ card.assigned_to if card.assigned_to else 'Qualquer um' }}</small>
+                                <div style="margin-top: 5px; text-align: right;">
+                                    <a href="{{ url_for('move_kanban', card_id=card.id, next_col='doing') }}" style="color: #5bc0be; text-decoration: none; font-size: 0.8rem;">👉 Iniciar</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="kanban-col">
+                        <h4 style="text-align: center; color: #ffbc42; margin-top: 0;">Fazendo ⚙️</h4>
+                        {% for card in doing %}
+                            <div class="kanban-card" style="border-left-color: #ffbc42;">
+                                <strong>{{ card.title }}</strong><br>
+                                <small style="color:#9ca3af;">Resp: {{ card.assigned_to }}</small>
+                                <div style="margin-top: 5px; display: flex; justify-content: space-between;">
+                                    <a href="{{ url_for('move_kanban', card_id=card.id, next_col='todo') }}" style="color: #ef4444; text-decoration: none; font-size: 0.8rem;">👈 Voltar</a>
+                                    <a href="{{ url_for('move_kanban', card_id=card.id, next_col='done') }}" style="color: #10b981; text-decoration: none; font-size: 0.8rem;">Pronto 👉</a>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="kanban-col">
+                        <h4 style="text-align: center; color: #10b981; margin-top: 0;">Concluído ✅</h4>
+                        {% for card in done %}
+                            <div class="kanban-card" style="border-left-color: #10b981; opacity: 0.7;">
+                                <del><strong>{{ card.title }}</strong></del><br>
+                                <small style="color:#9ca3af;">Concluído por: {{ card.assigned_to }}</small>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-col">
+            
+            <div class="card" style="background: #1c2541; border: 2px solid #5bc0be;">
+                <h3 style="margin-top: 0; color: #5bc0be;">👥 Adicionar Amigos</h3>
+                <p style="font-size: 0.85rem; color: #9ca3af; margin-bottom: 15px;">Como este grupo é privado, use o campo abaixo para trazer novos alunos para a sala.</p>
+                
+                <form action="{{ url_for('group_add_member', group_id=group.id) }}" method="POST">
+                    <select name="user_to_add_id" required>
+                        <option value="" disabled selected>Selecione um amigo...</option>
+                        {% for u in all_users %}
+                            {% if u not in group.members %}
+                                <option value="{{ u.id }}">{{ u.name }} ({{ u.email }})</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn" style="width: 100%; margin-top: 5px;">Colocar no Grupo</button>
+                </form>
+
+                <hr style="border: 0; border-top: 1px solid #3a506b; margin: 20px 0;">
+
+                <h4>Membros Atuais ({{ group.members|length }})</h4>
+                <div style="max-height: 150px; overflow-y: auto;">
+                    {% for member in group.members %}
+                        <div style="font-size: 0.9rem; padding: 5px 0; display: flex; justify-content: space-between;">
+                            <span>👤 {{ member.name }}</span>
+                            <small style="color: #5bc0be;">{{ member.role|upper }}</small>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>📚 Mini-Wikis de Revisão</h3>
+                <form action="{{ url_for('add_wiki', group_id=group.id) }}" method="POST">
+                    <input type="text" name="title" placeholder="Título do Resumo (Ex: Leis de Newton)" required>
+                    <textarea name="content" placeholder="Conteúdo simplificado para revisão rápida..." required style="height: 70px;"></textarea>
+                    <button type="submit" class="btn" style="width: 100%;">Fixar Resumo</button>
+                </form>
+
+                <div style="margin-top: 20px;">
+                    {% for wiki in wikis %}
+                        <div style="background: #0b132b; padding: 10px; border-radius: 6px; margin-bottom: 10px; border: 1px solid #3a506b;">
+                            <strong style="color: #ffbc42;">{{ wiki.title }}</strong>
+                            <p style="font-size: 0.85rem; margin: 5px 0;">{{ wiki.content }}</p>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <small style="color: #9ca3af;">Por: {{ wiki.author_name }}</small>
+                                <a href="{{ url_for('vote_wiki', wiki_id=wiki.id) }}" class="btn" style="padding: 2px 8px; font-size: 0.8rem; background: #3a506b; color: white;">🔥 { { wiki.votes }} Útil</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

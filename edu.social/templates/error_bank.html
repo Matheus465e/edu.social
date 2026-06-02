@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Banco de Erros - edu.social</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+    <div class="logo">edu<span>.social</span></div>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}">🏠 Feed</a></li>
+        <li><a href="{{ url_for('groups') }}">📚 Grupos</a></li>
+        <li><a href="{{ url_for('quizzes') }}">🎯 Simulados</a></li>
+        <li><a href="{{ url_for('error_bank') }}">❌ Banco de Erros</a></li>
+        <li><a href="{{ url_for('logout') }}">🚪 Sair</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <h2>❌ Meu Banco de Erros Automático</h2>
+    <p style="color: #9ca3af; margin-bottom: 25px;">Aqui ficam guardadas as questões que você errou nos simulados. Use essa área para fazer revisões ativas no fim de semana!</p>
+
+    {% for error in errors %}
+    <div class="card" style="margin-bottom: 15px; border-left: 5px solid #ff4757; background: #151c2c; padding: 20px; border-radius: 12px;">
+        <span style="background: #0b0f19; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: #ff4757; font-weight: bold;">{{ error.subject|upper }}</span>
+        <p style="margin: 15px 0; font-size: 1.05rem;"><strong>Enunciado da Questão:</strong> {{ error.enunciado }}</p>
+        <div style="background: rgba(46, 213, 115, 0.1); border: 1px solid #2ed573; padding: 12px; border-radius: 6px; color: #2ed573;">
+            💡 <strong>Gabarito Correto para Revisão:</strong> {{ error.correct_answer }}
+        </div>
+        <div style="margin-top: 15px; text-align: right;">
+            <a href="{{ url_for('delete_error', error_id=error.id) }}" style="color: #9ca3af; font-size: 0.85rem; text-decoration: none;">⚠️ Já aprendi, remover do banco</a>
+        </div>
+    </div>
+    {% else %}
+        <p style="text-align: center; color: #9ca3af; margin-top: 50px;">Excelente! Seu banco de erros está vazio. Continue gabaritando os simulados!</p>
+    {% endfor %}
+</div>
+
+</body>
+</html>

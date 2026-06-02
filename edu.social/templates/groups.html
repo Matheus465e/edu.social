@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Grupos de Estudo - edu.social</title>
+    <style>
+        body { background-color: #0b132b; color: white; font-family: sans-serif; margin: 0; }
+        nav { background: #1c2541; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        nav .logo { font-weight: bold; font-size: 1.2rem; }
+        nav ul { list-style: none; display: flex; gap: 15px; margin: 0; padding: 0; }
+        nav ul li a { color: #5bc0be; text-decoration: none; font-weight: bold; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 15px; }
+        .grid { display: flex; gap: 30px; }
+        .sidebar { width: 30%; background: #1c2541; padding: 20px; border-radius: 8px; height: fit-content; }
+        .main-content { width: 70%; }
+        .card { background: #1c2541; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #3a506b; }
+        .btn { background: #5bc0be; border: none; padding: 10px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; color: #0b132b; text-decoration: none; display: inline-block; }
+        input, textarea, select { width: 100%; padding: 10px; background: #0b132b; border: 1px solid #3a506b; color: white; border-radius: 4px; box-sizing: border-box; margin-bottom: 15px; }
+        .search-container { display: flex; gap: 10px; margin-bottom: 20px; }
+        .group-card { display: flex; justify-content: space-between; align-items: center; }
+        .badge-privado { background: #3a506b; color: #9ca3af; padding: 8px 12px; border-radius: 4px; font-size: 0.9rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">edu<span style="color:#5bc0be;">.social</span></div>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}">🏠 Feed</a></li>
+        <li><a href="{{ url_for('groups') }}">📚 Grupos</a></li>
+        <li><a href="{{ url_for('quizzes') }}">🎯 Simulados</a></li>
+        <li><a href="{{ url_for('flashcards') }}">📇 Flashcards</a></li>
+        <li><a href="{{ url_for('error_bank') }}">❌ Banco de Erros</a></li>
+        <li><a href="{{ url_for('essays') }}">📝 Redações</a></li>
+        <li><a href="{{ url_for('chat') }}">💬 Chat</a></li>
+        <li><a href="{{ url_for('logout') }}" style="color: #ff4757;"> Sair</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="grid">
+        <div class="sidebar">
+            <h2>Criar Sala de Estudos</h2>
+            <form action="{{ url_for('groups') }}" method="POST">
+                <label>Nome do Grupo:</label>
+                <input type="text" name="group_name" placeholder="Ex: Maratona do ENEM" required>
+                
+                <label>Descrição Opcional:</label>
+                <textarea name="group_description" placeholder="Sobre o que vocês vão debater nessa sala..." style="height: 80px;"></textarea>
+                
+                <label>Visibilidade:</label>
+                <select name="group_status">
+                    <option value="publico">Público (Qualquer um entra)</option>
+                    <option value="privado">Privado (Apenas por convite)</option>
+                </select>
+                
+                <button type="submit" class="btn" style="width: 100%;">Criar Grupo</button>
+            </form>
+        </div>
+
+        <div class="main-content">
+            <h2>Explorar Salas de Estudos Acadêmicas</h2>
+            
+            <form action="{{ url_for('groups') }}" method="GET" class="search-container">
+                <input type="text" name="search" placeholder="Buscar por termo ou matéria..." value="{{ search_query if search_query else '' }}" style="margin: 0;">
+                <button type="submit" class="btn">Buscar</button>
+            </form>
+
+            {% for g in groups %}
+                <div class="card group-card">
+                    <div>
+                        <h3 style="margin: 0 0 5px 0;">{{ g.name }} 
+                            <span style="font-size:0.8rem; color: {% if g.status == 'privado' %}#ffbc42{% else %}#5bc0be{% endif %};">
+                                ({{ g.status|upper }})
+                            </span>
+                        </h3>
+                        <p style="margin: 0; color: #9ca3af; font-size: 0.9rem;">{{ g.description if g.description else 'Nenhuma descrição adicionada.' }}</p>
+                        <small style="color: #3a506b;">Criado por: {{ g.created_by }}</small>
+                    </div>
+                    <div>
+                        {% if user_atual in g.members or role == 'professor' %}
+                            <a href="{{ url_for('group_detail', group_id=g.id) }}" class="btn" style="background: #5bc0be;">Entrar na Sala</a>
+                        {% else %}
+                            {% if g.status == 'privado' %}
+                                <span class="badge-privado">🔒 Privado</span>
+                            {% else %}
+                                <a href="{{ url_for('join_group', group_id=g.id) }}" class="btn" style="background: #ffbc42;">Participar</a>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            {% else %}
+                <p style="color: #9ca3af;">Nenhum grupo acadêmico encontrado.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

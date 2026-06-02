@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>edu.social</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <div class="logo">edu<span>.social</span></div>
+        <a href="{{ url_for('logout') }}" style="color: #ff4757; text-decoration: none;">🚪 Sair</a>
+    </nav>
+    <div class="container">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h2>{{ name }}</h2>
+                    <span class="badge {{ role }}">{{ role|upper }}</span>
+                </div>
+                <div class="sidebar-menu">
+                    <a href="{{ url_for('dashboard') }}">🏠 Feed Principal</a>
+                    <a href="{{ url_for('groups') }}">📚 Grupos de Estudo</a>
+                </div>
+            </aside>
+            <main>
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+</body>
+</html>

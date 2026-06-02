@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionários - edu.social</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        let questionCount = 1;
+        function addQuestionField() {
+            questionCount++;
+            const container = document.getElementById('questions-builder');
+            const html = `
+            <div id="q_block_${questionCount}" style="border-top: 1px solid #24324d; margin-top: 15px; padding-top: 15px;">
+                <h4 style="color:#00d2ff; margin:0 0 10px 0;">Questão #${questionCount}</h4>
+                <textarea name="enunciado_${questionCount}" placeholder="Enunciado da questão acadêmica..." required style="width:100%; height:50px; padding:10px; margin-bottom:8px; background:#0b0f19; border:1px solid #24324d; color:white; border-radius:6px; box-sizing:border-box;"></textarea>
+                <input type="text" name="option_a_${questionCount}" placeholder="Alternativa A" required style="width:100%; padding:10px; margin-bottom:8px; background:#0b0f19; border:1px solid #24324d; color:white; border-radius:6px; box-sizing:border-box;">
+                <input type="text" name="option_b_${questionCount}" placeholder="Alternativa B" required style="width:100%; padding:10px; margin-bottom:8px; background:#0b0f19; border:1px solid #24324d; color:white; border-radius:6px; box-sizing:border-box;">
+                <select name="correct_option_${questionCount}" style="width:100%; padding:10px; background:#0b0f19; border:1px solid #24324d; color:white; border-radius:6px;">
+                    <option value="A">Gabarito: Opção A</option>
+                    <option value="B">Gabarito: Opção B</option>
+                </select>
+            </div>`;
+            container.insertAdjacentHTML('beforeend', html);
+        }
+    </script>
+</head>
+<body>
+
+<nav>
+    <div class="logo">edu<span>.social</span></div>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}">🏠 Feed</a></li>
+        <li><a href="{{ url_for('groups') }}">📚 Grupos</a></li>
+        <li><a href="{{ url_for('quizzes') }}">🎯 Questionários</a></li>
+        <li><a href="{{ url_for('logout') }}">🚪 Sair</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+
+        <div class="card" style="background: #151c2c; padding: 15px; border-radius: 12px; border: 1px solid #24324d; margin-bottom: 20px;">
+            <form action="{{ url_for('quizzes') }}" method="GET" style="display: flex; gap: 10px;">
+                <input type="text" name="search" placeholder="🔍 Procurar simulados ou matérias específicas..." value="{{ search_query if search_query else '' }}" style="flex: 1; padding: 12px; background: #0b0f19; border: 1px solid #24324d; color: white; border-radius: 8px;">
+                <button type="submit" class="btn">Buscar</button>
+            </form>
+        </div>
+
+        {% if role == 'professor' %}
+        <div class="card" style="background: #151c2c; padding: 25px; border-radius: 12px; border: 1px solid #24324d;">
+            <h2 style="margin-top: 0; color: #ff4757;">👨‍🏫 Elaborar Novo Simulado de Alto Rendimento</h2>
+            <form action="{{ url_for('quizzes') }}" method="POST">
+                <input type="text" name="title" placeholder="Título do Bloco de Questões (Ex: Simulado Geral de Álgebra)" required style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0b0f19; border: 1px solid #24324d; color: white; border-radius: 8px; box-sizing: border-box;">
+                
+                <input type="text" name="subject" placeholder="Componente Curricular / Matéria (Ex: Matematica, Fisica, Historia)" required style="width: 100%; padding: 12px; margin-bottom: 15px; background: #0b0f19; border: 1px solid #24324d; color: white; border-radius: 8px; box-sizing: border-box;">
+
+                <div id="questions-builder">
+                    <div>
+                        <h4 style="color:#00d2ff; margin:0 0 10px 0;">Questão #1</h4>
+                        <textarea name="enunciado_1" placeholder="Enunciado técnico da questão..." required style="width:100%; height:50px; padding:10px; margin-bottom:8px; background:#0b0f19; border:1px solid #24324d; color:white; border-radius:6px; box-sizing:border-box;"></textarea>
+                        <input type="text" name="option_a_1" placeholder="Alternativa A" required style="width:100%; padding:10px; margin-bottom:8px; background:#0b0f19; border:1px solid #24324d; color:white; border-radius:6px; box-sizing:border-box;">
+                        <input type="text" name="option_b_1" placeholder="Alternativa B" required style="width:100%; padding:10px; margin-bottom:8px; background:#0b0f19; border:1px solid #24324d; color:white; border-radius:6px; box-sizing:border-box;">
+                        <select name="correct_option_1" style="width:100%; padding:10px; background:#0b0f19; border:1px solid #24324d; color:white; border-radius:6px;">
+                            <option value="A">Gabarito: Opção A</option>
+                            <option value="B">Gabarito: Opção B</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="button" class="btn" style="background: #24324d;" onclick="addQuestionField()">➕ Inserir Outra Questão</button>
+                    <button type="submit" class="btn">Lançar Simulado Completo</button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        <h2 style="margin-top: 30px;">📋 Avaliações Ativas</h2>
+        {% if quizzes %}
+            {% for quiz in quizzes %}
+            <div class="card" style="background: #151c2c; padding: 25px; border-radius: 12px; border: 1px solid #24324d; margin-bottom: 25px;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 0.8rem; color: #9ca3af; background: #0b0f19; padding: 3px 8px; border-radius: 4px;">Disciplina: {{ quiz.subject|upper }}</span>
+                    <small style="color: #6b7280;">Banca: Prof. {{ quiz.created_by }}</small>
+                </div>
+                
+                <h3 style="color: #00d2ff; margin: 15px 0;">🎯 {{ quiz.title }} (Conteúdo com {{ quiz.questions|length }} Itens)</h3>
+                
+                <form action="{{ url_for('submit_quiz', quiz_id=quiz.id) }}" method="POST">
+                    {% for q in quiz.questions %}
+                    <div style="margin-bottom: 20px; background: rgba(255,255,255,0.01); padding: 15px; border-radius: 8px; border: 1px solid #24324d;">
+                        <p style="font-size: 1rem; margin: 0 0 12px 0;"><strong>Questão {{ loop.index }}:</strong> {{ q.enunciado }}</p>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px; background: #0b0f19; border-radius: 6px; border: 1px solid #24324d;">
+                                <input type="radio" name="question_{{ q.id }}" value="A" required> <strong>A)</strong> {{ q.option_a }}
+                            </label>
+                            <label style="cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px; background: #0b0f19; border-radius: 6px; border: 1px solid #24324d;">
+                                <input type="radio" name="question_{{ q.id }}" value="B" required> <strong>B)</strong> {{ q.option_b }}
+                            </label>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn" style="background: #00d2ff; color: #0b0f19;">Submeter Caderno de Respostas</button>
+                </form>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="text-align: center; color: #9ca3af;">Nenhum bloco de provas publicado.</p>
+        {% endif %}
+
+    </div>
+</div>
+
+</body>
+</html>

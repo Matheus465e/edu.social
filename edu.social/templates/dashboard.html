@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - edu.social</title>
+    <style>
+        body { background-color: #0b132b; color: white; font-family: sans-serif; margin: 0; }
+        nav { background: #1c2541; padding: 15px; display: flex; justify-content: space-between; align-items: center; }
+        nav .logo { font-weight: bold; font-size: 1.2rem; }
+        nav ul { list-style: none; display: flex; gap: 15px; margin: 0; padding: 0; }
+        nav ul li a { color: #5bc0be; text-decoration: none; font-weight: bold; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 15px; }
+        .dashboard-grid { display: flex; gap: 30px; }
+        aside { width: 30%; background: #1c2541; padding: 20px; border-radius: 8px; height: fit-content; }
+        main { width: 70%; background: #1c2541; padding: 20px; border-radius: 8px; }
+        .btn { background: #5bc0be; border: none; padding: 10px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; color: #0b132b; text-decoration: none; display: inline-block; }
+        .btn-export { background: #ffbc42; color: #0b132b; margin-bottom: 20px; width: 100%; text-align: center; box-sizing: border-box;}
+        .card { background: #0b132b; padding: 15px; border-radius: 6px; margin-bottom: 15px; border: 1px solid #3a506b; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">edu<span style="color:#5bc0be;">.social</span></div>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}">🏠 Feed</a></li>
+        <li><a href="{{ url_for('groups') }}">📚 Grupos</a></li>
+        <li><a href="{{ url_for('quizzes') }}">🎯 Simulados</a></li>
+        <li><a href="{{ url_for('flashcards') }}">📇 Flashcards</a></li>
+        <li><a href="{{ url_for('error_bank') }}">❌ Banco de Erros</a></li>
+        <li><a href="{{ url_for('essays') }}">📝 Redações</a></li>
+        <li><a href="{{ url_for('chat') }}">💬 Chat</a></li>
+        <li><a href="{{ url_for('logout') }}" style="color: #ff4757;"> Sair</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="dashboard-grid">
+        <aside>
+            <h2>Olá, {{ name }}!</h2>
+            <p>Perfil: <strong>{{ role|upper }}</strong></p>
+            
+            <a href="{{ url_for('export_report') }}" class="btn btn-export">📥 Baixar Relatório Acadêmico (.TXT)</a>
+
+            <div class="card">
+                <h4>🎯 Probabilidade de Aprovação</h4>
+                <div style="background: #3a506b; border-radius: 10px; height: 12px; width: 100%; overflow: hidden; margin: 8px 0;">
+                    <div style="background: #5bc0be; height: 100%; width: {{ probability }}%;"></div>
+                </div>
+                <small style="color:#9ca3af;">{{ status_msg }}</small>
+            </div>
+        </aside>
+
+        <main>
+            <div class="card">
+                <h3>Mural Comunitário</h3>
+                <form action="{{ url_for('create_post') }}" method="POST">
+                    <textarea name="content" placeholder="Compartilhe algo com a comunidade..." required style="width: 100%; height: 70px; background: #0b132b; border: 1px solid #3a506b; color: white; padding: 10px; border-radius: 4px; box-sizing: border-box;"></textarea>
+                    <button type="submit" class="btn" style="margin-top: 10px;">Postar</button>
+                </form>
+            </div>
+
+            <h3>Publicações Recentes</h3>
+            {% for post in posts %}
+                <div class="card">
+                    <strong>{{ post.user_name }}</strong> <small style="color: #5bc0be;">({{ post.user_role }})</small>
+                    <p style="margin: 10px 0 0 0;">{{ post.content }}</p>
+                </div>
+            {% endfor %}
+        </main>
+    </div>
+</div>
+
+</body>
+</html>

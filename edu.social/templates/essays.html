@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Oficina de Redação - edu.social</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+    <div class="logo">edu<span>.social</span></div>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}">🏠 Feed</a></li>
+        <li><a href="{{ url_for('groups') }}">📚 Grupos</a></li>
+        <li><a href="{{ url_for('quizzes') }}">🎯 Simulados</a></li>
+        <li><a href="{{ url_for('essays') }}">📝 Redações</a></li>
+        <li><a href="{{ url_for('logout') }}">🚪 Sair</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+        
+        {% if role == 'aluno' %}
+        <div class="card">
+            <h2 style="margin-top: 0; color: #00d2ff;">📝 Submeter Nova Redação para Avaliação</h2>
+            <form action="{{ url_for('essays') }}" method="POST">
+                <input type="text" name="title" placeholder="Tema da Redação (Ex: Os caminhos para combater a intolerância)" required style="width: 100%; padding: 12px; margin-bottom: 15px; background: #0b0f19; border: 1px solid #24324d; color: white; border-radius: 8px; box-sizing: border-box;">
+                <textarea name="text_content" placeholder="Digite seu texto dissertativo completo aqui..." required style="width: 100%; height: 250px; padding: 15px; background: #0b0f19; border: 1px solid #24324d; color: white; border-radius: 8px; box-sizing: border-box; line-height: 1.6; font-family: sans-serif;"></textarea>
+                <button type="submit" class="btn" style="margin-top: 15px;">Enviar para Correção</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <h2 style="margin-top: 40px;">📋 Grade de Textos Cadastrados</h2>
+        {% for essay in essays %}
+        <div class="card" style="margin-bottom: 20px; background: #151c2c; padding: 25px; border-radius: 12px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                <h3>📌 Tema: {{ essay.title }}</h3>
+                <div>
+                    {% if essay.score == -1 %}
+                        <span style="background: #ffa502; color: black; padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 0.85rem;">⏳ AGUARDANDO CORREÇÃO</span>
+                    {% else %}
+                        <span style="background: #2ed573; color: black; padding: 5px 10px; border-radius: 6px; font-weight: bold; font-size: 1rem;">💯 NOTA: {{ essay.score }} / 1000</span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <p style="background: #0b0f19; padding: 20px; border-radius: 8px; white-space: pre-wrap; line-height: 1.6; border: 1px solid #24324d; color: #e5e7eb;">{{ essay.text_content }}</p>
+
+            {% if essay.feedback %}
+            <div style="background: rgba(0, 112, 243, 0.1); border: 1px solid #0070f3; padding: 15px; border-radius: 8px; margin-top: 15px;">
+                <strong style="color: #00d2ff;">👨‍🏫 Parecer Técnico do Professor:</strong>
+                <p style="margin: 8px 0 0 0; color: #ced4da;">{{ essay.feedback }}</p>
+            </div>
+            {% endif %}
+
+            {% if role == 'professor' and essay.score == -1 %}
+            <div style="margin-top: 20px; background: #0b0f19; padding: 15px; border-radius: 8px; border: 1px solid #ff4757;">
+                <h4 style="margin: 0 0 10px 0; color: #ff4757;">Grade de Avaliação do Corretor</h4>
+                <form action="{{ url_for('grade_essay', essay_id=essay.id) }}" method="POST">
+                    <input type="number" name="score" placeholder="Nota de 0 a 1000" min="0" max="1000" required style="width: 200px; padding: 8px; background: #151c2c; border: 1px solid #24324d; color: white; border-radius: 6px; margin-bottom: 10px;"><br>
+                    <textarea name="feedback" placeholder="Escreva a análise detalhada por competências..." required style="width: 100%; height: 80px; padding: 10px; background: #151c2c; border: 1px solid #24324d; color: white; border-radius: 6px; box-sizing: border-box; margin-bottom: 10px;"></textarea>
+                    <button type="submit" class="btn" style="background: #ff4757;">Lançar Nota Oficial</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

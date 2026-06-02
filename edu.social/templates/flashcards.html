@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Flashcards - Memorização Ativa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .flashcard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        .flip-card {
+            background-color: transparent;
+            height: 180px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card:active .flip-card-inner, .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .front-card, .back-card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            border: 1px solid #24324d;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .front-card {
+            background-color: #151c2c;
+            color: #00d2ff;
+        }
+        .back-card {
+            background-color: #0b0f19;
+            color: #ffffff;
+            transform: rotateY(180deg);
+            border-color: #0070f3;
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="logo">edu<span>.social</span></div>
+    <ul>
+        <li><a href="{{ url_for('dashboard') }}">🏠 Feed</a></li>
+        <li><a href="{{ url_for('groups') }}">📚 Grupos</a></li>
+        <li><a href="{{ url_for('quizzes') }}">🎯 Questionários</a></li>
+        <li><a href="{{ url_for('flashcards') }}">📇 Flashcards</a></li>
+        <li><a href="{{ url_for('logout') }}">🚪 Sair</a></li>
+    </ul>
+</nav>
+
+<div class="container">
+    <div class="dashboard-grid">
+        
+        <aside class="sidebar">
+            <h2>{{ name }}</h2>
+            <p style="color: #9ca3af; font-size: 0.85rem;">Treine sua memória de forma ativa usando cartões de estudo.</p>
+            <div class="sidebar-menu" style="margin-top: 20px;">
+                <a href="{{ url_for('dashboard') }}">🏠 Feed Principal</a>
+                <a href="{{ url_for('groups') }}">📚 Grupos de Estudo</a>
+                <a href="{{ url_for('quizzes') }}">🎯 Questionários</a>
+                <a href="{{ url_for('flashcards') }}" class="active">📇 Meus Flashcards</a>
+            </div>
+        </aside>
+
+        <main class="feed">
+            <div class="card" style="background: #151c2c; padding: 20px; border-radius: 12px; border: 1px solid #24324d;">
+                <h2 style="margin-top: 0;">Criar Novo Flashcard</h2>
+                <form action="{{ url_for('flashcards') }}" method="POST">
+                    <input type="text" name="subject" placeholder="Disciplina / Tópico (Ex: Historia, Formula Quimica)" required style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0b0f19; border: 1px solid #24324d; color: white; border-radius: 8px; box-sizing: border-box;">
+                    <input type="text" name="front" placeholder="Frente: Pergunta ou Termo a memorizar..." required style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0b0f19; border: 1px solid #24324d; color: white; border-radius: 8px; box-sizing: border-box;">
+                    <textarea name="back" placeholder="Verso: Explicação, resposta ou fórmula..." required style="width: 100%; height: 60px; padding: 12px; margin-bottom: 15px; background: #0b0f19; border: 1px solid #24324d; color: white; border-radius: 8px; box-sizing: border-box;"></textarea>
+                    <button type="submit" class="btn">Salvar Cartão</button>
+                </form>
+            </div>
+
+            <h2 style="margin-top: 30px;">Meus Decks de Revisão (Clique para virar)</h2>
+            <div class="flashcard-grid">
+                {% for card in cards %}
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="front-card">
+                            <span style="font-size: 0.75rem; color: #9ca3af; background: #0b0f19; padding: 2px 6px; border-radius: 4px; margin-bottom: 10px;">{{ card.subject|upper }}</span>
+                            <strong style="font-size: 1.1rem; text-align: center;">{{ card.front }}</strong>
+                            <span style="font-size: 0.7rem; color: #6b7280; margin-top: 15px;">Clique para ver a resposta</span>
+                        </div>
+                        <div class="back-card">
+                            <p style="font-size: 0.95rem; line-height: 1.4; padding: 0 5px; margin: 0;">{{ card.back }}</p>
+                            <a href="{{ url_for('delete_flashcard', card_id=card.id) }}" style="color: #ff4757; text-decoration: none; font-size: 0.8rem; margin-top: 15px; z-index: 10;" onclick="event.stopPropagation();">Apagar Cartão</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if not cards %}
+                <p style="text-align: center; color: #9ca3af; margin-top: 20px;">Você ainda não criou nenhum cartão de memorização.</p>
+            {% endif %}
+        </main>
+
+    </div>
+</div>
+
+</body>
+</html>
